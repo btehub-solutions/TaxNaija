@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}PAYE Classifier - TaxNaija{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <!-- Calculator Form -->
+    <div class="card">
+        <h2 class="card-title">Tax Classifier</h2>
+        <p>Calculate Employee PAYE Tax.</p>
+        
+        <div class="toggle-group" id="paye-mode-toggle">
+            <button class="toggle-btn active" data-mode="simple">Simple</button>
+            <button class="toggle-btn" data-mode="detailed">Detailed</button>
+        </div>
+
+        <div class="form-group">
+            <label>Annual Gross Income (₦) <span class="help-icon" title="Your total annual income before any deductions or tax.">?</span></label>
+            <input type="text" id="paye-gross" class="form-control currency-input" placeholder="0">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Employment Type</label>
+                <select id="paye-emp-type" class="form-control">
+                    {% for etype in employment_types %}
+                    <option value="{{ etype }}">{{ etype }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>State</label>
+                <select id="paye-state" class="form-control">
+                    {% for state in states %}
+                    <option value="{{ state }}">{{ state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Number of Dependants</label>
+            <input type="number" id="paye-dependants" class="form-control" placeholder="0" value="0">
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Rent Paid (₦)</label>
+            <input type="text" id="paye-rent" class="form-control currency-input" placeholder="0" value="0">
+        </div>
+
+        <div id="paye-detailed-fields" class="hide">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <p style="font-size: 0.8rem; margin: 0; color: var(--secondary);">* Annual Basic = 60% of Gross</p>
+                <button id="btn-reset-reliefs" class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Reset Defaults</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Pension (₦) <span class="help-icon" title="Mandatory contribution: 8% of Basic Salary (Basic is 60% of Gross).">?</span></label>
+                    <input type="text" id="paye-pension" class="form-control hover-highlight auto-flash currency-input">
+                </div>
+                <div class="form-group">
+                    <label>NHIS (₦) <span class="help-icon" title="National Health Insurance Scheme: 5% of Basic Salary.">?</span></label>
+                    <input type="text" id="paye-nhis" class="form-control hover-highlight auto-flash currency-input">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>NHF (₦) <span class="help-icon" title="National Housing Fund: 2.5% of Basic Salary.">?</span></label>
+                    <input type="text" id="paye-nhf" class="form-control hover-highlight auto-flash currency-input">
+                </div>
+                <div class="form-group">
+                    <label>CRA (₦) <span class="help-icon" title="Consolidated Relief Allowance: A statutory tax-free allowance by the government to reduce your taxable income.">?</span></label>
+                    <input type="text" id="paye-cra" class="form-control auto-flash currency-input" readonly>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Other Reliefs & Deductions (₦) (optional) <span class="help-icon" title="e.g. Life Insurance, Gratuity, etc.">?</span></label>
+                <input type="text" id="paye-other" class="form-control currency-input" placeholder="e.g. Life insurance, gratuity">
+            </div>
+        </div>
+
+        <div class="results-box" style="margin-top: 1.5rem; border-color: var(--secondary); background: var(--card-bg);" id="live-relief-preview">
+            <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+                <span class="material-icons-outlined" style="font-size: 1rem;">info</span> Auto-Calculated Reliefs
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.95rem;">
+                <div style="display: flex; justify-content: space-between;"><span>Annual Basic (60% of gross)</span> <span id="lbl-basic" style="font-weight: 600;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>Pension (8% of basic)</span> <span id="lbl-pension" style="font-weight: 600;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>NHIS (5% of basic)</span> <span id="lbl-nhis" style="font-weight: 600;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>NHF (2.5% of basic)</span> <span id="lbl-nhf" style="font-weight: 600;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between;"><span>CRA (20% gross + ₦200k)</span> <span id="lbl-cra" style="font-weight: 600;">₦0.00</span></div>
+                
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.25rem; font-weight: bold; color: var(--secondary);">
+                    <span>Total Auto-Reliefs</span> 
+                    <span id="lbl-total-reliefs">₦0.00</span>
+                </div>
+            </div>
+        </div>
+        
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2rem;">Override any relief below (leave blank to use auto value):</p>
+        
+
+
+        <button id="btn-classify-paye" class="btn btn-primary btn-full" style="font-size: 1.1rem; padding: 0.8rem;">Classify Tax</button>
+    </div>
+
+    <!-- Results Display -->
+    <div class="card sticky-pane" id="paye-results" style="display: flex; flex-direction: column; justify-content: center; text-align: center; align-self: start;">
+        <div style="opacity: 0.3;">
+            <span class="material-icons-outlined" style="font-size: 5rem;">assignment</span>
+            <p>Enter income to classify employee tax status</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

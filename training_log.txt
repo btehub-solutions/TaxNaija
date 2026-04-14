@@ -1,0 +1,38 @@
+﻿python : Traceback (most 
+recent call last):
+At line:1 char:1
++ python train_model.py 2>&1 
+| Out-File -Encoding utf8 
+training_log.txt
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (Traceba  
+  ck (most recent call las   
+ t)::String) [], RemoteEx    
+ception
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+  File "C:\Users\HP\Documents
+\TaxNaija\train_model.py", 
+line 287, in <module>
+    print("\U0001f680 
+TaxNaija ù Training Both ML 
+Models\n")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\L
+ocal\Programs\Python\Python31
+3\Lib\encodings\cp1252.py", 
+line 19, in encode
+    return codecs.charmap_enc
+ode(input,self.errors,encodin
+g_table)[0]
+           ~~~~~~~~~~~~~~~~~~
+~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^
+UnicodeEncodeError: 
+'charmap' codec can't encode 
+character '\U0001f680' in 
+position 0: character maps 
+to <undefined>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - TaxNaija{% endblock %}
+{% block content %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h2>Dashboard insights</h2>
+    <button class="btn btn-primary" id="toggle-charts">Show/Hide Charts</button>
+</div>
+
+<!-- KPI Cards -->
+<div class="grid-3" style="margin-bottom: 2rem;">
+    <div class="card kpi-card">
+        <div class="kpi-label">Total Employees (Sample)</div>
+        <div class="kpi-value">313</div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-label">Tax Exempt Staff</div>
+        <div class="kpi-value" style="color: var(--secondary);">145 <span style="font-size: 1rem;">(46%)</span></div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-label">Taxable Staff</div>
+        <div class="kpi-value">168 <span style="font-size: 1rem;">(54%)</span></div>
+    </div>
+</div>
+
+<div class="card kpi-card" style="margin-bottom: 2rem;">
+    <div class="kpi-label">Average Annual Tax</div>
+    <div class="kpi-value" style="color: #6366f1;">₦210,400</div>
+</div>
+
+<!-- Charts Grid -->
+<div class="grid-2 dashboard-charts-section">
+    <div class="card" style="text-align: center;">
+        <h3 class="card-title">Exemption Status</h3>
+        <canvas id="exemptPieChart" style="max-height: 250px;"></canvas>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3 class="card-title">Income Band Distribution</h3>
+        <canvas id="incomeBarChart" style="max-height: 250px;"></canvas>
+    </div>
+</div>
+<div class="card dashboard-charts-section" style="margin-top: 2rem; text-align: center;">
+    <h3 class="card-title">Average Annual Tax by Band</h3>
+    <canvas id="avgTaxBarChart" style="max-height: 300px;"></canvas>
+</div>
+
+{% endblock %}

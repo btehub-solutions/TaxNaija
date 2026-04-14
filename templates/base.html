@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaxNaija{% endblock %}</title>
+    <meta name="description" content="Nigerian Tax Analysis Web App">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            Tax<span>Naija</span>
+        </div>
+        <nav class="nav-links">
+            <a href="{{ url_for('index') }}" class="nav-btn {% if active_page == 'overview' %}active{% endif %}">Overview</a>
+            <a href="{{ url_for('classify') }}" class="nav-btn {% if active_page == 'classify' %}active{% endif %}">PAYE Classifier</a>
+            <a href="{{ url_for('business') }}" class="nav-btn {% if active_page == 'business' %}active{% endif %}">Business Tax</a>
+            <a href="{{ url_for('dashboard') }}" class="nav-btn {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('notebook') }}" class="nav-btn {% if active_page == 'notebook' %}active{% endif %}">Notebook</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+    <footer class="footer-text">
+        <b style="color: var(--primary);">Tax<span style="color: var(--secondary);">Naija</span></b> · Nigerian Tax Exemption Classifier · Nigerian Tax Act 2025
+    </footer>
+</body>
+</html>

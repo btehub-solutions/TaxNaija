@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Classify Employee{% endblock %}
+{% block page_title %}Employee Tax Classifier{% endblock %}
+{% block page_subtitle %}Predict whether a Nigerian employee is Tax Exempt or Tax Liable{% endblock %}
+
+{% block content %}
+<div class="classifier-layout">
+    <!-- Input Form -->
+    <div class="form-card">
+        <h3 class="form-title">
+            <span class="material-icons-outlined">person_search</span>
+            Enter Employee Details
+        </h3>
+        <form method="POST" action="{{ url_for('classify') }}" id="classifyForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="annual_income">
+                        <span class="material-icons-outlined">payments</span>
+                        Annual Income (NGN)
+                    </label>
+                    <input type="number" id="annual_income" name="annual_income"
+                           placeholder="e.g. 2500000" min="0" step="1000" required
+                           value="{{ form_data.get('annual_income', '') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="employment_type">
+                        <span class="material-icons-outlined">work</span>
+                        Employment Type
+                    </label>
+                    <select id="employment_type" name="employment_type" required>
+                        <option value="" disabled>Select type</option>
+                        {% for etype in employment_types %}
+                        <option value="{{ etype }}" {% if form_data.get('employment_type') == etype %}selected{% endif %}>
+                            {{ etype }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="num_dependants">
+                        <span class="material-icons-outlined">people</span>
+                        Number of Dependants
+                    </label>
+                    <input type="number" id="num_dependants" name="num_dependants"
+                           placeholder="e.g. 3" min="0" max="20" required
+                           value="{{ form_data.get('num_dependants', '') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="rent_paid">
+                        <span class="material-icons-outlined">home</span>
+                        Annual Rent Paid (NGN)
+                    </label>
+                    <input type="number" id="rent_paid" name="rent_paid"
+                           placeholder="e.g. 600000" min="0" step="1000" required
+                           value="{{ form_data.get('rent_paid', '') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="pension_contribution">
+                        <span class="material-icons-outlined">savings</span>
+                        Pension Contribution (NGN)
+                    </label>
+                    <input type="number" id="pension_contribution" name="pension_contribution"
+                           placeholder="e.g. 200000" min="0" step="1000" required
+                           value="{{ form_data.get('pension_contribution', '') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="state">
+                        <span class="material-icons-outlined">location_on</span>
+                        State of Employment
+                    </label>
+                    <select id="state" name="state" required>
+                        <option value="" disabled>Select state</option>
+                        {% for s in states %}
+                        <option value="{{ s }}" {% if form_data.get('state') == s %}selected{% endif %}>
+                            {{ s }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="classifyBtn">
+                <span class="material-icons-outlined">smart_toy</span>
+                Classify Employee
+            </button>
+        </form>
+    </div>
+
+    <!-- Result Panel -->
+    <div class="result-panel">
+        {% if result %}
+        <div class="result-card result-{{ 'exempt' if result.prediction == 0 else 'liable' }}">
+            <div class="result-icon">
+                {% if result.prediction == 0 %}
+                <span class="material-icons-outlined">check_circle</span>
+                {% else %}
+                <span class="material-icons-outlined">gavel</span>
+                {% endif %}
+            </div>
+            <h2 class="result-status">{{ result.status }}</h2>
+            <p class="result-desc">
+                {% if result.prediction == 0 %}
+                This employee is <strong>Tax Exempt</strong> under the Nigerian Tax Act 2025.
+                {% else %}
+                This employee is <strong>Tax Liable</strong> and owes tax to the government.
+                {% endif %}
+            </p>
+            <div class="result-confidence">
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ result.confidence }}%"></div>
+                </div>
+                <p class="confidence-text">{{ "%.1f"|format(result.confidence) }}% confidence</p>
+            </div>
+            <div class="result-probs">
+                <div class="prob-item">
+                    <span class="prob-label">Exempt probability</span>
+                    <span class="prob-value">{{ "%.1f"|format(result.probability_exempt) }}%</span>
+                </div>
+                <div class="prob-item">
+                    <span class="prob-label">Liable probability</span>
+                    <span class="prob-value">{{ "%.1f"|format(result.probability_liable) }}%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Summary -->
+        <div class="input-summary">
+            <h4>Input Summary</h4>
+            <div class="summary-grid">
+                <div class="summary-item"><span>Income</span><span>₦{{ "{:,.0f}".format(result.form_data.annual_income) }}</span></div>
+                <div class="summary-item"><span>Type</span><span>{{ result.form_data.employment_type }}</span></div>
+                <div class="summary-item"><span>Dependants</span><span>{{ result.form_data.num_dependants }}</span></div>
+                <div class="summary-item"><span>Rent</span><span>₦{{ "{:,.0f}".format(result.form_data.rent_paid) }}</span></div>
+                <div class="summary-item"><span>Pension</span><span>₦{{ "{:,.0f}".format(result.form_data.pension_contribution) }}</span></div>
+                <div class="summary-item"><span>State</span><span>{{ result.form_data.state }}</span></div>
+            </div>
+        </div>
+        {% else %}
+        <div class="result-placeholder">
+            <span class="material-icons-outlined">smart_toy</span>
+            <h3>Ready to Classify</h3>
+            <p>Fill in the employee details on the left and click "Classify Employee" to get a prediction.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

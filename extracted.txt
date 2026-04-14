@@ -1,0 +1,563 @@
+
+
+
+
+business_tax_predictor
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PHASE 1: Getting the Data Ready¶
+
+
+
+
+
+
+
+
+In [1]:
+
+
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder
+
+df = pd.read_csv("nigerian_business_tax_dataset.csv")
+
+print(df.head())
+print(df.shape)
+print(df.dtypes)
+print(df.isnull().sum())
+print(df.describe())
+
+le = LabelEncoder()
+df["Business_Type"] = le.fit_transform(df["Business_Type"])
+df["Sector"] = le.fit_transform(df["Sector"])
+df["State"] = le.fit_transform(df["State"])
+
+x = df.drop("Total_Tax_Liability_NGN", axis=1)
+y = df["Total_Tax_Liability_NGN"]
+
+print(f"Features Shape: {x.shape}")
+print(f"Target Shape: {y.shape}")
+print(y.head())
+
+
+
+
+
+
+
+
+
+
+
+
+   Annual_Turnover_NGN  Annual_Profit_NGN  Num_Employees  Years_In_Operation  \
+0            204900595           68940768            209                  28   
+1            330190492           89603488            370                   6   
+2            255975502           55369092            115                  15   
+3            464535466          108476567            209                   2   
+4            132521863           23307947             14                  29   
+
+   Capital_Allowance_NGN  VAT_Registered    Business_Type         Sector  \
+0                2342736               1  Limited Company          Trade   
+1                4378187               1  Sole Proprietor     Technology   
+2                5120051               0  Sole Proprietor    Agriculture   
+3                8851207               1  Limited Company          Trade   
+4                1504084               1              SME  Manufacturing   
+
+    State  CIT_Amount_NGN  Dev_Levy_NGN  VAT_Amount_NGN  \
+0   Abuja        20682230       2757630        15367544   
+1    Kano        26881046       3584139        24764286   
+2  Rivers        16610727       2214763               0   
+3    Ogun        32542970       4339062        34840159   
+4   Abuja         6992384        932317         9939139   
+
+   Total_Tax_Liability_NGN  
+0                 38807404  
+1                 55229471  
+2                 18825490  
+3                 71722191  
+4                 17863840  
+(600, 13)
+Annual_Turnover_NGN        int64
+Annual_Profit_NGN          int64
+Num_Employees              int64
+Years_In_Operation         int64
+Capital_Allowance_NGN      int64
+VAT_Registered             int64
+Business_Type                str
+Sector                       str
+State                        str
+CIT_Amount_NGN             int64
+Dev_Levy_NGN               int64
+VAT_Amount_NGN             int64
+Total_Tax_Liability_NGN    int64
+dtype: object
+Annual_Turnover_NGN        0
+Annual_Profit_NGN          0
+Num_Employees              0
+Years_In_Operation         0
+Capital_Allowance_NGN      0
+VAT_Registered             0
+Business_Type              0
+Sector                     0
+State                      0
+CIT_Amount_NGN             0
+Dev_Levy_NGN               0
+VAT_Amount_NGN             0
+Total_Tax_Liability_NGN    0
+dtype: int64
+       Annual_Turnover_NGN  Annual_Profit_NGN  Num_Employees  \
+count         6.000000e+02       6.000000e+02     600.000000   
+mean          2.524387e+08       4.974996e+07     252.553333   
+std           1.413249e+08       3.710584e+07     148.943986   
+min           6.043233e+06       4.238240e+05       3.000000   
+25%           1.319046e+08       1.937922e+07     127.000000   
+50%           2.544182e+08       3.973608e+07     251.000000   
+75%           3.795300e+08       7.375185e+07     378.000000   
+max           4.991525e+08       1.583087e+08     499.000000   
+
+       Years_In_Operation  Capital_Allowance_NGN  VAT_Registered  \
+count          600.000000           6.000000e+02      600.000000   
+mean            14.908333           2.895247e+06        0.703333   
+std              8.229386           2.582032e+06        0.457169   
+min              1.000000           1.510800e+04        0.000000   
+25%              8.000000           1.079895e+06        0.000000   
+50%             15.000000           2.165072e+06        1.000000   
+75%             22.000000           3.851496e+06        1.000000   
+max             29.000000           1.458155e+07        1.000000   
+
+       CIT_Amount_NGN  Dev_Levy_NGN  VAT_Amount_NGN  Total_Tax_Liability_NGN  
+count    6.000000e+02  6.000000e+02    6.000000e+02             6.000000e+02  
+mean     1.479251e+07  1.972334e+06    1.352704e+07             3.029188e+07  
+std      1.129302e+07  1.505736e+06    1.239862e+07             2.151498e+07  
+min      0.000000e+00  0.000000e+00    0.000000e+00             0.000000e+00  
+25%      5.813767e+06  7.751685e+05    0.000000e+00             1.186776e+07  
+50%      1.192082e+07  1.589442e+06    1.194108e+07             2.735374e+07  
+75%      2.212555e+07  2.950074e+06    2.416478e+07             4.556181e+07  
+max      4.749260e+07  6.332346e+06    3.743644e+07             8.976117e+07  
+Features Shape: (600, 12)
+Target Shape: (600,)
+0    38807404
+1    55229471
+2    18825490
+3    71722191
+4    17863840
+Name: Total_Tax_Liability_NGN, dtype: int64
+
+
+
+
+
+
+
+
+
+
+
+
+PHASE 2: Choosing the Algorithm and Training the Regression Model¶
+
+
+
+
+
+
+
+
+In [2]:
+
+
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestRegressor
+
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+
+print(f"Training samples: {len(x_train)}")
+print(f"Teasting samples: {len(x_test)}")
+
+model = RandomForestRegressor(n_estimators=100, random_state=42)
+model.fit(x_train, y_train)
+
+print("Model training complete")
+
+
+
+
+
+
+
+
+
+
+
+
+Training samples: 480
+Teasting samples: 120
+Model training complete
+
+
+
+
+
+
+
+
+
+
+
+
+PHASE 3: Making Predictions and Evaluating the Model¶
+
+
+
+
+
+
+
+
+In [3]:
+
+
+from sklearn.metrics import r2_score, mean_absolute_error, mean_squared_error
+
+y_pred = model.predict(x_test)
+
+
+for i in range(5):
+    print(f"Predicted: NGN {y_pred[i]:,.0f} | Actual: NGN {y_test.values[i]:,.0f}")
+
+r2 = r2_score(y_test, y_pred)
+mae = mean_absolute_error(y_test, y_pred)
+rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+
+print(f"\nR2 Score: {r2:.4f}")
+print(f"Mean Absolute Error: NGN {mae:,.0f}")
+print(f"Root Mean Square Error: NGN {rmse:,.0f}")
+
+
+
+
+
+
+
+
+
+
+
+
+Predicted: NGN 41,937,676 | Actual: NGN 41,339,915
+Predicted: NGN 9,246,830 | Actual: NGN 9,461,091
+Predicted: NGN 9,480,103 | Actual: NGN 8,761,372
+Predicted: NGN 27,227,794 | Actual: NGN 28,051,724
+Predicted: NGN 4,072,283 | Actual: NGN 3,834,763
+
+R2 Score: 0.9978
+Mean Absolute Error: NGN 666,966
+Root Mean Square Error: NGN 983,595
+
+
+
+
+
+
+
+
+
+
+
+
+PHASE 4: Tax Breakdown Visualization¶
+
+
+
+
+
+
+
+
+In [4]:
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+feature_importance = model.feature_importances_
+feature_names = x.columns
+
+plt.figure(figsize=(10, 6))
+sorted_idx = np.argsort(feature_importance)
+plt.barh(feature_names[sorted_idx], feature_importance[sorted_idx], color="steelblue")
+plt.title("Feature Importance: What Drives Business Tax Liability")
+plt.xlabel("Importance Score")
+plt.ylabel("Feature")
+plt.tight_layout()
+plt.show()
+
+sample_business = df.iloc[0]
+cit = sample_business["CIT_Amount_NGN"]
+dev_levy = sample_business["Dev_Levy_NGN"]
+vat = sample_business["VAT_Amount_NGN"]
+total = cit + dev_levy + vat
+
+labels = ["CIT (30%)", "Dev Levy (4%)", "VAT (7.5%)"]
+values = [cit, dev_levy, vat]
+colors = ["#e74c3c", "#f39c12", "#2ecc71"]
+
+plt.figure(figsize=(7, 7))
+plt.pie(values, labels=labels, colors=colors, autopct="%1.1f%%", startangle=140)
+plt.title(f"Tax Breakdown for Business 1\nTotal Liability: NGN {total:,.0f}")
+plt.tight_layout()
+plt.show()
+
+print("\nDetailed Tax Breakdown:")
+print(f"Company Income Tax (30%):   NGN {cit:,.0f}")
+print(f"Development Levy (4%):      NGN {dev_levy:,.0f}")
+print(f"VAT (7.5%):                 NGN {vat:,.0f}")
+print(f"Total Tax Liability:        NGN {total:,.0f}")
+
+avg_cit = df["CIT_Amount_NGN"].mean()
+avg_dev = df["Dev_Levy_NGN"].mean()
+avg_vat = df["VAT_Amount_NGN"].mean()
+avg_total = avg_cit + avg_dev + avg_vat
+
+categories = ["CIT (30%)", "Dev Levy (4%)", "VAT (7.5%)"]
+averages = [avg_cit, avg_dev, avg_vat]
+
+plt.figure(figsize=(8, 5))
+bars = plt.bar(categories, averages, color=["#e74c3c", "#f39c12", "#2ecc71"])
+plt.title("Average Tax Component Across All 600 Businesses (NGN)")
+plt.xlabel("Tax Component")
+plt.ylabel("Average Amount (NGN)")
+for bar, val in zip(bars, averages):
+    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height(),
+             f"NGN {val:,.0f}", ha="center", va="bottom", fontsize=9)
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Detailed Tax Breakdown:
+Company Income Tax (30%):   NGN 20,682,230
+Development Levy (4%):      NGN 2,757,630
+VAT (7.5%):                 NGN 15,367,544
+Total Tax Liability:        NGN 38,807,404
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PHASE: 5: Model Saving and Report¶
+
+
+
+
+
+
+
+
+In [5]:
+
+
+import joblib
+
+joblib.dump(model, "business_tax_predictor_model.pk1")
+print("Model saved successfully")
+
+loaded_model = joblib.load("business_tax_predictor_model.pk1")
+print("Model loaded successfully")
+
+sample_business = pd.DataFrame([[250000000, 50000000, 150, 10, 2500000, 1, 2, 3, 2, 15000000, 2000000, 187500000]], columns=x.columns)
+predicted_tax = loaded_model.predict(sample_business)
+print(f"\nPredicted Tax Liability: NGN {predicted_tax[0]:,.0f}")
+
+cit_pred = 50000000 * 0.30
+dev_pred = 50000000 * 0.04
+vat_pred = 250000000 * 0.075
+
+print(f"Company Income Tax(30%): NGN {cit_pred:,.0f}")
+print(f"Development Levy(4%): NGN {dev_pred:,.0f}")
+print(f"VAT (7.5%): NGN {vat_pred:,.0f}")
+print(f"Total Tax Liability: NGN {cit_pred + dev_pred + vat_pred:,.0f}")
+
+
+
+
+
+
+
+
+
+
+
+
+Model saved successfully
+Model loaded successfully
+
+Predicted Tax Liability: NGN 44,238,664
+Company Income Tax(30%): NGN 15,000,000
+Development Levy(4%): NGN 2,000,000
+VAT (7.5%): NGN 18,750,000
+Total Tax Liability: NGN 35,750,000
+
+
+
+
+
+
+
+
+
+
+
+
+Client Report¶
+
+
+
+
+
+
+
+
+
+
+Nigerian Business Tax Liability Predictor¶Client: Lagos State Internal Revenue Service (LIRS)¶Delivered By: BTEHub Data Analytics & ML Team | 2025¶
+Project Overview¶This project builds a Machine Learning regression model that predicts
+the exact tax liability amount in NGN for any registered business min
+Lagos based on their financial profile and the Nigerian Tax Act 2025.
+
+Dataset Summary¶
+Total Records: 600 Nigerian businesses
+Features: Turnover, Profit, Employees, Years in Operation,
+Capital Allowance, VAT Registration, Business Type, Sector, State
+Target: Total Tax Liability in NGN
+
+
+Tax Components Modelled¶
+
+
+Tax Component
+Rate
+Based On
+
+
+
+
+Company Income Tax
+30%
+Annual Profit
+
+
+Development Levy
+4%
+Annual Profit
+
+
+VAT
+7.5%
+Annual Turnover
+
+
+
+
+### Model Summary
+
+Algorithm: Random Forest Regressor
+Training Data: 480 records
+Testing Data: 120 records
+R2 Score: 0.9978
+Mean Absolute Error: NGN 666,966
+Root Mean Squared Error: NGN 983,595
+
+
+Key Findings¶
+Annual Turnover is the strongest predictor of tax liability
+CIT is the largest average tax burden at NGN 14,792,507
+VAT is the second largest at NGN 13,527,038
+Development Levy averages NGN 1,972,334
+Small businesses under NGN 50M turnover are exempt from CIT
+
+
+Business Value¶LIRS can now instantly predict the exact tax liability for any
+registered business in Lagos. This eliminates manual calculations,
+reduces tax evasion and ensures full compliance with the Nigerian
+Tax Act 2025.
+
+Report prepared by: BTEHub Data Analytics & ML Team
+Model saved as: business_tax_predictor_model.pkl
+Date: March 2025
+
+
+
+
+
+
+
+
+In [ ]:
+
+
+ 
+
+
+
+
+
+
+
+
+

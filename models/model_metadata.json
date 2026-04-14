@@ -1,0 +1,114 @@
+{
+  "accuracy": 1.0,
+  "total_records": 500,
+  "training_samples": 400,
+  "testing_samples": 100,
+  "features": [
+    "Annual_Income",
+    "Employment_Type",
+    "Num_Dependants",
+    "Rent_Paid",
+    "Pension_Contribution",
+    "State"
+  ],
+  "feature_importance": {
+    "Annual_Income": 0.5863164533938526,
+    "Employment_Type": 0.0038987110317300557,
+    "Num_Dependants": 0.005608778686152288,
+    "Rent_Paid": 0.013253636928764715,
+    "Pension_Contribution": 0.38635157212665616,
+    "State": 0.004570847832844198
+  },
+  "confusion_matrix": [
+    [
+      15,
+      0
+    ],
+    [
+      0,
+      85
+    ]
+  ],
+  "classification_report": {
+    "Exempt": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "Liable": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 85.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 100.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 100.0
+    }
+  },
+  "employment_types": [
+    "Contract",
+    "Salaried",
+    "Self-Employed"
+  ],
+  "states_in_training": [
+    "Abuja",
+    "Kano",
+    "Lagos",
+    "Ogun",
+    "Rivers"
+  ],
+  "all_nigerian_states": [
+    "Abia",
+    "Abuja",
+    "Adamawa",
+    "Akwa Ibom",
+    "Anambra",
+    "Bauchi",
+    "Bayelsa",
+    "Benue",
+    "Borno",
+    "Cross River",
+    "Delta",
+    "Ebonyi",
+    "Edo",
+    "Ekiti",
+    "Enugu",
+    "Gombe",
+    "Imo",
+    "Jigawa",
+    "Kaduna",
+    "Kano",
+    "Katsina",
+    "Kebbi",
+    "Kogi",
+    "Kwara",
+    "Lagos",
+    "Nasarawa",
+    "Niger",
+    "Ogun",
+    "Ondo",
+    "Osun",
+    "Oyo",
+    "Plateau",
+    "Rivers",
+    "Sokoto",
+    "Taraba",
+    "Yobe",
+    "Zamfara"
+  ],
+  "exempt_count": 57,
+  "liable_count": 443,
+  "test_exempt_count": 15,
+  "test_liable_count": 85
+}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Upload{% endblock %}
+{% block page_title %}Bulk CSV Classification{% endblock %}
+{% block page_subtitle %}Upload a CSV file to classify multiple employees at once{% endblock %}
+
+{% block content %}
+<!-- Upload Card -->
+<div class="upload-card">
+    <div class="upload-area" id="uploadArea">
+        <span class="material-icons-outlined upload-icon">cloud_upload</span>
+        <h3>Upload Employee CSV</h3>
+        <p>Drag & drop or click to select a .csv file</p>
+        <p class="upload-hint">Required columns: Annual_Income, Employment_Type, Num_Dependants, Rent_Paid, Pension_Contribution, State</p>
+        <form method="POST" action="{{ url_for('bulk_upload') }}" enctype="multipart/form-data" id="uploadForm">
+            <input type="file" name="csv_file" id="csvFile" accept=".csv" hidden>
+            <button type="button" class="btn-outline" onclick="document.getElementById('csvFile').click()">
+                <span class="material-icons-outlined">folder_open</span>
+                Choose File
+            </button>
+            <p class="file-name" id="fileName"></p>
+            <button type="submit" class="btn-primary" id="uploadBtn" style="display:none">
+                <span class="material-icons-outlined">upload</span>
+                Process & Classify
+            </button>
+        </form>
+    </div>
+
+    <!-- Sample CSV Template -->
+    <div class="template-section">
+        <h4>📄 CSV Template</h4>
+        <div class="template-box">
+            <code>Annual_Income,Employment_Type,Num_Dependants,Rent_Paid,Pension_Contribution,State</code><br>
+            <code>2500000,Salaried,3,600000,200000,Lagos</code><br>
+            <code>450000,Contract,1,150000,45000,Abuja</code><br>
+            <code>5000000,Self-Employed,5,1200000,400000,Rivers</code>
+        </div>
+    </div>
+</div>
+
+{% if summary %}
+<!-- Results Summary -->
+<div class="bulk-summary">
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#2196F3,#1976D2)">
+                <span class="material-icons-outlined">groups</span>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-value">{{ summary.total }}</p>
+                <p class="kpi-label">Total Processed</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#4CAF50,#388E3C)">
+                <span class="material-icons-outlined">check_circle</span>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-value">{{ summary.exempt }}</p>
+                <p class="kpi-label">Exempt</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon" style="background:linear-gradient(135deg,#FF9800,#F57C00)">
+                <span class="material-icons-outlined">gavel</span>
+            </div>
+            <div class="kpi-info">
+                <p class="kpi-value">{{ summary.liable }}</p>
+                <p class="kpi-label">Liable</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <a href="{{ url_for('download_results', filename=summary.download_file) }}" class="download-link">
+                <div class="kpi-icon" style="background:linear-gradient(135deg,#9C27B0,#7B1FA2)">
+                    <span class="material-icons-outlined">download</span>
+                </div>
+                <div class="kpi-info">
+                    <p class="kpi-value" style="font-size:0.95rem">Download</p>
+                    <p class="kpi-label">Results CSV</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Results Table -->
+<div class="table-card">
+    <h3 class="chart-title">
+        <span class="material-icons-outlined">table_chart</span>
+        Classification Results
+    </h3>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Annual Income</th>
+                    <th>Employment</th>
+                    <th>Dependants</th>
+                    <th>Rent Paid</th>
+                    <th>Pension</th>
+                    <th>State</th>
+                    <th>Status</th>
+                    <th>Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in results[:50] %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>₦{{ "{:,.0f}".format(row.Annual_Income) }}</td>
+                    <td>{{ row.Employment_Type }}</td>
+                    <td>{{ row.Num_Dependants }}</td>
+                    <td>₦{{ "{:,.0f}".format(row.Rent_Paid) }}</td>
+                    <td>₦{{ "{:,.0f}".format(row.Pension_Contribution) }}</td>
+                    <td>{{ row.State }}</td>
+                    <td>
+                        <span class="status-badge {% if row.Predicted_Status == 'Exempt' %}badge-exempt{% else %}badge-liable{% endif %}">
+                            {{ row.Predicted_Status }}
+                        </span>
+                    </td>
+                    <td>{{ row.Confidence }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if results|length > 50 %}
+    <p class="table-note">Showing first 50 of {{ results|length }} records. Download the CSV for full results.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fileInput = document.getElementById('csvFile');
+const fileName = document.getElementById('fileName');
+const uploadBtn = document.getElementById('uploadBtn');
+
+fileInput.addEventListener('change', function() {
+    if (this.files.length > 0) {
+        fileName.textContent = this.files[0].name;
+        uploadBtn.style.display = 'inline-flex';
+    }
+});
+
+// Drag & drop
+const uploadArea = document.getElementById('uploadArea');
+['dragenter','dragover'].forEach(evt => {
+    uploadArea.addEventListener(evt, e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+});
+['dragleave','drop'].forEach(evt => {
+    uploadArea.addEventListener(evt, e => { e.preventDefault(); uploadArea.classList.remove('drag-over'); });
+});
+uploadArea.addEventListener('drop', e => {
+    fileInput.files = e.dataTransfer.files;
+    fileInput.dispatchEvent(new Event('change'));
+});
+</script>
+{% endblock %}

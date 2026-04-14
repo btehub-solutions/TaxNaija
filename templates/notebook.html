@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Methodology Notebook - TaxNaija{% endblock %}
+{% block content %}
+<div class="alert alert-warning" style="margin-bottom: 2rem;">
+    <h3 style="display: flex; align-items: center; gap: 0.5rem;">
+        <span class="material-icons-outlined">warning</span> AI Tax Advisor (Paused)
+    </h3>
+    <p style="margin-top: 0.5rem;">
+        The AI Tax Advisor feature designed to generate professional, context-rich tax reports is currently paused due to API system limits. 
+        Please refer to the methodology below for statutory guidance.
+    </p>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Tax Methodology & Formulas</h2>
+    
+    <div style="margin-bottom: 2rem;">
+        <h3 style="color: var(--primary);">1. PAYE Tax (Employee Tax)</h3>
+        <p>The PAYE calculator applies the strict formulas of the Nigerian Tax Act:</p>
+        <ul style="margin-left: 2rem; color: var(--text-muted); line-height: 1.8;">
+            <li><strong>Annual Basic:</strong> 60% of Gross Income.</li>
+            <li><strong>Reliefs:</strong> Pension (8% of Basic) + NHIS (5% of Basic) + NHF (2.5% of Basic) + CRA (20% of Gross + ₦200,000).</li>
+            <li><strong>Taxable Income:</strong> Gross − Total Reliefs.</li>
+            <li><strong>Exemption:</strong> If Gross ≤ ₦800,000, no tax is applied (Exempt).</li>
+            <li><strong>Progressive Bands:</strong>
+                <ul style="margin-left: 2rem;">
+                    <li>First ₦300,000 @ 7%</li>
+                    <li>Next ₦300,000 @ 11%</li>
+                    <li>Next ₦500,000 @ 15%</li>
+                    <li>Next ₦500,000 @ 19%</li>
+                    <li>Next ₦1,600,000 @ 21%</li>
+                    <li>Over ₦3,200,000 @ 24%</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div>
+        <h3 style="color: var(--primary);">2. Business Tax Predictor</h3>
+        <p>The Business Tax Predictor applies corporate tax rates to the respective metrics:</p>
+        <ul style="margin-left: 2rem; color: var(--text-muted); line-height: 1.8;">
+            <li><strong>Taxable Profit:</strong> Annual Profit − Capital Allowance.</li>
+            <li><strong>CIT (Company Income Tax):</strong> 30% applied to Taxable Profit. <em>(Note: SMEs under ₦25m turnover are exempt)</em></li>
+            <li><strong>Development Levy / Education Tax:</strong> 4% applied to Taxable Profit.</li>
+            <li><strong>VAT (Value Added Tax):</strong> 7.5% applied to Annual Turnover.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

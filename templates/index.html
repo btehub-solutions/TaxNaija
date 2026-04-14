@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Overview - TaxNaija{% endblock %}
+{% block content %}
+    <div class="hero-card">
+        <h1>Nigerian Tax Exemption <span>Classifier</span></h1>
+        <p style="color: rgba(255,255,255,0.7); font-size: 1.1rem; max-width: 700px; margin: 0 auto;">
+            Powered by the Nigerian Tax Act 2025. Instantly determine employee tax exemption status, compute PAYE obligations, and visualize your organization's tax landscape.
+        </p>
+        <div class="hero-pill">
+            ₦800,000 annual income threshold · PAYE compliant · 2025 tax bands
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 3rem;">
+        <h2 class="card-title">2025 PAYE Tax Bands</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                <thead style="border-bottom: 2px solid var(--border);">
+                    <tr style="text-align: left; color: var(--text-muted); font-size: 0.85rem;">
+                        <th style="padding: 1rem 0;">Annual Income (₦)</th>
+                        <th style="text-align: right; padding: 1rem 0;">Rate</th>
+                    </tr>
+                </thead>
+                <tbody style="font-size: 0.95rem;">
+                    <tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem 0;">Up to 800,000</td><td style="text-align: right; color: var(--secondary); font-weight: bold;">Exempt (0%)</td></tr>
+                    <tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem 0;">800,001 — 2,200,000</td><td style="text-align: right; color: var(--primary);">7%</td></tr>
+                    <tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem 0;">2,200,001 — 4,200,000</td><td style="text-align: right; color: var(--primary);">11%</td></tr>
+                    <tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem 0;">4,200,001 — 7,200,000</td><td style="text-align: right; color: var(--primary);">15%</td></tr>
+                    <tr style="border-bottom: 1px solid var(--border);"><td style="padding: 1rem 0;">7,200,001 — 11,200,000</td><td style="text-align: right; color: var(--primary);">19%</td></tr>
+                    <tr><td style="padding: 1rem 0;">Above 11,200,000</td><td style="text-align: right; color: var(--primary);">21%</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+<div class="grid-2">
+    <a href="{{ url_for('classify') }}" class="card" style="text-decoration: none; display: block; transition: transform 0.2s;">
+        <h3 style="color: var(--primary);">Smart Tax Classification</h3>
+        <p>Instantly calculate PAYE, check exemption status, and view progressive tax bands with auto-calculated reliefs.</p>
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="card" style="text-decoration: none; display: block; transition: transform 0.2s;">
+        <h3 style="color: var(--primary);">Visual Analytics</h3>
+        <p>Dashboard insights for workforce-level tax tracking, broken down by income bands and exemption criteria.</p>
+    </a>
+    <a href="{{ url_for('notebook') }}" class="card" style="text-decoration: none; display: block; transition: transform 0.2s;">
+        <h3 style="color: var(--primary);">Methodology Notebook</h3>
+        <p>Deep dive into the statutory tax laws behind our calculators. Comprehensive rules for transparency.</p>
+    </a>
+    <div class="card" style="opacity: 0.8;">
+        <h3 style="color: #ca8a04;">AI Tax Advisor (Paused)</h3>
+        <p>Generate professional, context-rich tax reports. Currently paused due to system limits. Refer to Notebook for methodology.</p>
+    </div>
+</div>
+{% endblock %}

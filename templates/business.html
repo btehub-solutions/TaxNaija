@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Business Tax Predictor - TaxNaija{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <!-- Calculator Form -->
+    <div class="card">
+        <h2 class="card-title">Business Tax Predictor</h2>
+        <p>Calculate Corporate Tax Liability (CIT, Dev Levy, VAT).</p>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Annual Turnover (₦) <span class="help-icon" title="Total amount of money your business received from sales and operations for the year.">?</span></label>
+                <input type="text" id="biz-turnover" class="form-control currency-input" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Annual Profit (₦) <span class="help-icon" title="Your turnover minus all operating expenses. Tax is calculated on this amount.">?</span></label>
+                <input type="text" id="biz-profit" class="form-control currency-input" placeholder="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Capital Allowance (₦) <span class="help-icon" title="A tax-deductible amount given instead of depreciation for business assets (like machinery or vehicles).">?</span></label>
+            <input type="text" id="biz-cap-allowance" class="form-control currency-input" placeholder="0" value="0">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Business Type <span class="help-icon" title="Choose the legal structure of your business.">?</span></label>
+                <select id="biz-type" class="form-control">
+                    {% for btype in business_types %}
+                    <option value="{{ btype }}">{{ btype }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sector <span class="help-icon" title="The industry your business operates in. Some sectors have specific tax incentives.">?</span></label>
+                <select id="biz-sector" class="form-control">
+                    {% for sector in sectors %}
+                    <option value="{{ sector }}">{{ sector }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>State</label>
+                <select id="biz-state" class="form-control">
+                    {% for state in states %}
+                    <option value="{{ state }}">{{ state }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>VAT Registered <span class="help-icon" title="Whether your business is registered to collect 7.5% Value Added Tax on behalf of the government.">?</span></label>
+                <select id="biz-vat-registered" class="form-control">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Number of Employees</label>
+                <input type="number" id="biz-employees" class="form-control" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Years in Operation</label>
+                <input type="number" id="biz-years" class="form-control" placeholder="0">
+            </div>
+        </div>
+
+        <div class="results-box" style="margin-top: 1.5rem; border-color: var(--primary); background: var(--card-bg);" id="biz-live-table">
+            <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+                <span class="material-icons-outlined" style="font-size: 1rem;">insights</span> Live Tax Estimates
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.95rem;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Assessable Profit (Profit - allowance)</span> 
+                    <span id="lbl-biz-assessable" style="font-weight: 600;">₦0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Company Income Tax (CIT)</span> 
+                    <span id="lbl-biz-cit" style="font-weight: 600;">₦0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Tertiary Education Tax (3% EDT)</span> 
+                    <span id="lbl-biz-edt" style="font-weight: 600;">₦0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Value Added Tax (7.5% VAT)</span> 
+                    <span id="lbl-biz-vat" style="font-weight: 600;">₦0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Development Levy</span> 
+                    <span id="lbl-biz-dev" style="font-weight: 600;">₦0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.25rem; font-weight: bold; color: var(--primary);">
+                    <span>Total Estimated Liability</span> 
+                    <span id="lbl-biz-total">₦0.00</span>
+                </div>
+            </div>
+            <p id="biz-exempt-notice" style="font-size: 0.75rem; color: var(--secondary); margin-top: 0.5rem;" class="hide">
+                * Small Business Exempt (Turnover < ₦25M)
+            </p>
+        </div>
+
+        <button id="btn-predict-biz" class="btn btn-primary btn-full" style="font-size: 1.1rem; padding: 0.8rem; margin-top: 1.5rem;">Predict Tax Liability</button>
+    </div>
+
+    <!-- Results Display -->
+    <div class="card sticky-pane" id="biz-results" style="display: flex; flex-direction: column; justify-content: center; text-align: center; align-self: start;">
+        <div style="opacity: 0.3;" id="biz-placeholder">
+            <span class="material-icons-outlined" style="font-size: 5rem;">donut_large</span>
+            <p>Enter business data to predict liability</p>
+        </div>
+        <div id="biz-charts-container" class="hide">
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">Tax Composition</h3>
+            <canvas id="bizTaxChart" style="max-height: 250px;"></canvas>
+            
+            <div class="results-box">
+                <h4 style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">Total Liability: <span id="biz-total-tax" style="float: right; color: var(--primary);">₦0.00</span></h4>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Company Income Tax (CIT):</span> <span id="biz-cit" style="font-weight: bold;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Education Tax (EDT):</span> <span id="biz-edt-final" style="font-weight: bold;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Value Added Tax (VAT):</span> <span id="biz-vat" style="font-weight: bold;">₦0.00</span></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>Development Levy:</span> <span id="biz-dev" style="font-weight: bold;">₦0.00</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
